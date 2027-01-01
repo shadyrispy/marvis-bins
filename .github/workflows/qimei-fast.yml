@@ -15,11 +15,15 @@ jobs:
         env:
           GRAB_B64: aW1wb3J0IGN0eXBlcywgb3MsIHRpbWUKQklOID0gb3MucGF0aC5kaXJuYW1lKG9zLnBhdGguYWJzcGF0aChfX2ZpbGVfXykpCm9zLmFkZF9kbGxfZGlyZWN0b3J5KEJJTikKdyA9IGN0eXBlcy5DRExMKG9zLnBhdGguam9pbihCSU4sICdiZWFjb25fd3JhcHBlci5kbGwnKSkKdy5iZWFjb25faW5pdC5yZXN0eXBlID0gY3R5cGVzLmNfaW50CncuYmVhY29uX2luaXQuYXJndHlwZXMgPSBbY3R5cGVzLmNfY2hhcl9wLCBjdHlwZXMuY19jaGFyX3BdCncuYmVhY29uX2luaXQoYicwV0lOMDZZMDZES1YxSVVRJywgYicxLjAuMC4wJykKdy5iZWFjb25fZ2V0X3FpbWVpLnJlc3R5cGUgPSBjdHlwZXMuY19pbnQKdy5iZWFjb25fZ2V0X3FpbWVpLmFyZ3R5cGVzID0gW2N0eXBlcy5jX2NoYXJfcCwgY3R5cGVzLmNfaW50XQpidWYgPSBjdHlwZXMuY3JlYXRlX3N0cmluZ19idWZmZXIoMjU2KQpxID0gJycKZm9yIF8gaW4gcmFuZ2UoNDApOgogICAgdGltZS5zbGVlcCgwLjIpCiAgICBjdHlwZXMubWVtc2V0KGJ1ZiwgMCwgMjU2KQogICAgaWYgdy5iZWFjb25fZ2V0X3FpbWVpKGJ1ZiwgMjU2KSA9PSAzNiBhbmQgYnVmLnZhbHVlOgogICAgICAgIHEgPSBidWYudmFsdWUuZGVjb2RlKCkKICAgICAgICBicmVhawpwcmludCgnUTM2X1JFU1VMVD0lcycgJSAocSBvciAnKG5vbmUpJyksIGZsdXNoPVRydWUpCg==
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           New-Item -ItemType Directory -Force -Path bins | Out-Null
           [IO.File]::WriteAllBytes("$PWD/bins/grab.py", [Convert]::FromBase64String($env:GRAB_B64))
           gh release download v2-bins --repo $env:REPO --pattern bins-pack.tgz --dir . --clobber
-          tar -xzf bins-pack.tgz -C bins
+          Push-Location bins
+          tar -xzf ..\bins-pack.tgz
+          Pop-Location
+          Get-ChildItem bins | ForEach-Object { Write-Host ("BIN " + $_.Name + " " + $_.Length) }
       - name: grab
         shell: pwsh
         env:
